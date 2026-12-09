@@ -117,11 +117,11 @@
                     <div class="two-col-grid" style="gap:15px;">
                         <div class="form-group">
                             <label for="fname">First name *</label>
-                            <input type="text" id="fname" name="fname" class="form-control" placeholder="e.g. Mohamad Ikmil" autocomplete="given-name" required>
+                            <input type="text" id="fname" name="fname" class="form-control" placeholder="Enter your firstname" autocomplete="given-name" required>
                         </div>
                         <div class="form-group">
                             <label for="lname">Last name *</label>
-                            <input type="text" id="lname" name="lname" class="form-control" placeholder="e.g. Harraz" autocomplete="family-name" required>
+                            <input type="text" id="lname" name="lname" class="form-control" placeholder="Enter your lastname" autocomplete="family-name" required>
                         </div>
                     </div>
 
@@ -165,54 +165,7 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="electro-fieldset">
-                    <legend>Preferences</legend>
-
-                    <div class="two-col-grid" style="gap:15px;">
-                        <div class="form-group">
-                            <label for="favColor">Favourite rig accent colour</label>
-                            <input type="color" id="favColor" name="favColor" value="#D10024" class="form-control" style="height:40px; padding:4px;">
-                        </div>
-                        <div class="form-group">
-                            <label for="apptTime">Preferred lab appointment</label>
-                            <input type="datetime-local" id="apptTime" name="apptTime" class="form-control">
-                        </div>
-                    </div>
-
-                    <div class="two-col-grid" style="gap:15px;">
-                        <div class="form-group">
-                            <label for="warrMonth">Warranty start month</label>
-                            <input type="month" id="warrMonth" name="warrMonth" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label for="prefTime">Preferred pickup time</label>
-                            <input type="time" id="prefTime" name="prefTime" class="form-control">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="websiteUrl">Portfolio website (optional)</label>
-                        <input type="url" id="websiteUrl" name="website" class="form-control" placeholder="https://yourportfolio.com" autocomplete="url">
-                    </div>
-
-                    <fieldset class="choice-group">
-                        <legend>Gender *</legend>
-                        <div class="choice-row">
-                            <label class="check-label"><input type="radio" name="gender" value="male" checked required> Male</label>
-                            <label class="check-label"><input type="radio" name="gender" value="female"> Female</label>
-                            <label class="check-label"><input type="radio" name="gender" value="other"> Prefer not to say</label>
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="choice-group">
-                        <legend>How did you hear about OptiKraft?</legend>
-                        <div class="choice-row">
-                            <label class="check-label"><input type="checkbox" name="source[]" value="Email"> Email</label>
-                            <label class="check-label"><input type="checkbox" name="source[]" value="Friend"> Friend</label>
-                            <label class="check-label"><input type="checkbox" name="source[]" value="Website" checked> Website</label>
-                        </div>
-                    </fieldset>
-                </fieldset>
+                
 
                 <div style="display:flex; gap:10px;">
                     <input type="submit" name="Submit" value="Create Account" class="primary-btn" style="flex:1;">
