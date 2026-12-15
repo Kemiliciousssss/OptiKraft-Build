@@ -1,5 +1,60 @@
+<?php
+session_start();
+include 'db_connect.php';
+
+$msg = "";
+$msgClass = "msg-error";
+
+if (isset($_POST['signup'])) {
+    $firstname = test_input($_POST['firstname']);
+    $lastname = test_input($_POST['lastname']);
+    $email = strtolower(test_input($_POST['email']));
+    $postcode = test_input($_POST['postcode']);
+    $password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
+    $country = test_input($_POST['country']);
+    $Date_of_Birth = test_input($_POST['Date_of_Birth']);
+
+    if (empty($firstname) || empty($lastname)) {
+        $msg = "First name and last name are required.";
+    } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $msg = "invalid email format.";
+    } else if (strlen($password) < 8) {
+        $msg = "Password must be <= 8 characters.";
+    } else if ($password != $confirm_password) {
+        $msg = "Passwords do not match.";
+    } else {
+        $emailSafe = mysqli_real_escape_string($conn, $email);
+        $checkSql = "SELECT * FROM users WHERE email = '$emailSafe'";
+        $checkRes = mysqli_query($conn, $checkSql);
+
+        if (mysqli_num_rows($checkRes) > 0) {
+            $msg = "Email already exists.";
+        } else {
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+            $firstnameSafe = mysqli_real_escape_string($conn, $firstname);
+            $lastnamaSafe = mysqli_real_escape_string($conn, $lastname);
+            $postcodeSafe = mysqli_real_escape_string($conn, $postcode);
+            $countrySafe = mysqli_real_escape_string($conn, $country);
+            $dobValue = empty($Date_of_Birth) ? NULL : "'" . mysqli_real_escape_string($conn, $Date_of_Birth) . "'";
+
+            $sql = "INSERT INTO users (firstname, lastname, email, postcode, password, country, Date_of_Birth) VALUES ('$firstnameSafe', '$lastnamaSafe', '$emailSafe', '$postcodeSafe', '$hashedPassword', '$countrySafe', $dobValue, 'customer')";
+
+            if (mysqli_query($conn, $sql)) {
+                $msgClass = "msg-success";
+                $msg = "Account created successfully. Login to continue.";
+            } else {
+                $msg = "Error: " . mysqli_error($conn);
+            }
+        }
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +64,7 @@
     <link rel="icon" type="image/jpeg" href="OptiKraft-Logo.jpeg">
     <script src="script.js" defer></script>
 </head>
+
 <body id="top">
     <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -165,7 +221,7 @@
                     </div>
                 </fieldset>
 
-                
+
 
                 <div style="display:flex; gap:10px;">
                     <input type="submit" name="Submit" value="Create Account" class="primary-btn" style="flex:1;">
@@ -175,7 +231,7 @@
                 <p id="signupMsg" class="form-msg" role="status" aria-live="polite"></p>
             </form>
 
-            <p class="demo-note">Demo site: THIS IS DEMO - IKMIL</p>
+
             <p class="card-foot">Already a member? <a href="login.html" class="red-link">Log in →</a></p>
         </div>
     </main>
@@ -246,50 +302,53 @@
     </footer>
 
     <script>
-    document.getElementById("dob").max = new Date().toISOString().split("T")[0];
+        document.getElementById("dob").max = new Date().toISOString().split("T")[0];
 
-    function validateSignupForm(event) {
-        if (usePhp()) return true;
-        event.preventDefault();
+        function validateSignupForm(event) {
+            if (usePhp()) return true;
+            event.preventDefault();
 
-        var fname = document.getElementById("fname").value.trim();
-        var lname = document.getElementById("lname").value.trim();
-        var email = document.getElementById("email").value.trim();
-        var pwd = document.getElementById("pwd").value;
-        var confirmPwd = document.getElementById("confirmPwd").value;
-        var msg = document.getElementById("signupMsg");
-        var nameRegex = /^[\p{L}\-' ]+$/u;
-        var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            var fname = document.getElementById("fname").value.trim();
+            var lname = document.getElementById("lname").value.trim();
+            var email = document.getElementById("email").value.trim();
+            var pwd = document.getElementById("pwd").value;
+            var confirmPwd = document.getElementById("confirmPwd").value;
+            var msg = document.getElementById("signupMsg");
+            var nameRegex = /^[\p{L}\-' ]+$/u;
+            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        function fail(text) {
-            msg.className = "form-msg msg-error";
-            msg.textContent = "⚠ " + text;
+            function fail(text) {
+                msg.className = "form-msg msg-error";
+                msg.textContent = "⚠ " + text;
+                return false;
+            }
+
+            if (!nameRegex.test(fname) || !nameRegex.test(lname)) {
+                return fail("First and last name are required (letters and spaces only).");
+            }
+            if (!emailRegex.test(email)) {
+                return fail("Enter a valid email address.");
+            }
+            if (pwd.length < 8) {
+                return fail("Password must be at least 8 characters.");
+            }
+            if (pwd !== confirmPwd) {
+                return fail("The two passwords do not match.");
+            }
+
+            var result = registerUser(fname + " " + lname, email, pwd);
+            if (!result.ok) {
+                return fail(result.error);
+            }
+
+            msg.className = "form-msg msg-success";
+            msg.textContent = "✔ Registration complete for " + fname + " " + lname + "! Redirecting to log in...";
+            setTimeout(function() {
+                window.location.href = "login.html";
+            }, 1400);
             return false;
         }
-
-        if (!nameRegex.test(fname) || !nameRegex.test(lname)) {
-            return fail("First and last name are required (letters and spaces only).");
-        }
-        if (!emailRegex.test(email)) {
-            return fail("Enter a valid email address.");
-        }
-        if (pwd.length < 8) {
-            return fail("Password must be at least 8 characters.");
-        }
-        if (pwd !== confirmPwd) {
-            return fail("The two passwords do not match.");
-        }
-
-        var result = registerUser(fname + " " + lname, email, pwd);
-        if (!result.ok) {
-            return fail(result.error);
-        }
-
-        msg.className = "form-msg msg-success";
-        msg.textContent = "✔ Registration complete for " + fname + " " + lname + "! Redirecting to log in...";
-        setTimeout(function () { window.location.href = "login.html"; }, 1400);
-        return false;
-    }
     </script>
 </body>
+
 </html>
