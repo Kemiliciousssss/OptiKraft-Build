@@ -1,6 +1,6 @@
 <?php
 $dbhost ="localhost";
-$dbuser = "root";
+$dbuser = "optikraft";
 $dbpass = "optikraft123";
 $dbname = "optikraft_db";
 

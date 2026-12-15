@@ -1,3 +1,44 @@
+<?php
+session_start();
+include("connect.php");
+
+$error = "";
+$savedEmail = "";
+if (isset($_COOKIE['remember_email'])){
+    $savedEmail = $_COOKIE['remember_email'];
+}
+
+if (isset($_POST['submit'])){
+    $email = strtolower(trim($_POST['email']));
+    $password = $_POST['password'];
+
+    if (empty($email) || empty($password)) {
+        $error = "Please enter email and password.";
+    } else{
+        $emailSafe = mysqli_real_escape_string($conn, $email);
+        $sql = "SELECT * FROM users WHERE email = '$emailSafe'";
+        $result = mysqli_query($conn, $sql);
+        if (mysqli_num_rows($result) == 1){
+            $row = mysqli_fetch_array($result);
+            
+            if (password_verify(($password), $row['password'])){
+                $_SESSION['user_id'] = $row['user_id'];
+                $_SESSION['user_name'] = $row['firstname'] . " " . $row['lastname'];
+                $_SESSION['user_email'] = $row['email'];
+                $_SESSION['role'] = $row['role'];
+
+                if (isset($_POST['remember'])){
+                    setcookie('remember_email', $email, time() + (60 * 60 * 24 * 30));
+                } else {
+                    setcookie('remember_email', '', time() - 3600);
+                }
+
+                if ($row['role'] == 'admin'){}
+                
+            }
+        }
+    }
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
