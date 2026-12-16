@@ -1,46 +1,56 @@
 <?php
 session_start();
-include("connect.php");
+include("db_connect.php");
 
 $error = "";
 $savedEmail = "";
-if (isset($_COOKIE['remember_email'])){
+if (isset($_COOKIE['remember_email'])) {
     $savedEmail = $_COOKIE['remember_email'];
 }
 
-if (isset($_POST['submit'])){
-    $email = strtolower(trim($_POST['email']));
-    $password = $_POST['password'];
+if (isset($_POST['Submit'])) {
+    $email = strtolower(trim($_POST['nama']));
+    $password = $_POST['pwd'];
 
     if (empty($email) || empty($password)) {
         $error = "Please enter email and password.";
-    } else{
+    } else {
         $emailSafe = mysqli_real_escape_string($conn, $email);
         $sql = "SELECT * FROM users WHERE email = '$emailSafe'";
         $result = mysqli_query($conn, $sql);
-        if (mysqli_num_rows($result) == 1){
+        if (mysqli_num_rows($result) == 1) {
             $row = mysqli_fetch_array($result);
-            
-            if (password_verify(($password), $row['password'])){
+
+            if (password_verify($password, $row['password'])) {
                 $_SESSION['user_id'] = $row['user_id'];
                 $_SESSION['user_name'] = $row['firstname'] . " " . $row['lastname'];
                 $_SESSION['user_email'] = $row['email'];
                 $_SESSION['role'] = $row['role'];
 
-                if (isset($_POST['remember'])){
+                if (isset($_POST['remember'])) {
                     setcookie('remember_email', $email, time() + (60 * 60 * 24 * 30));
                 } else {
                     setcookie('remember_email', '', time() - 3600);
                 }
 
-                if ($row['role'] == 'admin'){}
-                
+                if ($row['role'] == 'admin') {
+                    header("Location: admin_product.php");
+                } else {
+                    header("Location: products.php");
+                }
+                exit();
+            } else {
+                $error = "Incorrect password.";
             }
+        } else {
+            $error = "Email not found.";
         }
     }
 }
+?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,6 +60,7 @@ if (isset($_POST['submit'])){
     <link rel="icon" type="image/jpeg" href="OptiKraft-Logo.jpeg">
     <script src="script.js" defer></script>
 </head>
+
 <body id="top">
     <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -62,7 +73,7 @@ if (isset($_POST['submit'])){
                     <li><span class="icon-red" aria-hidden="true">📍</span> <a href="https://maps.app.goo.gl/UQxLYgRSZ3BveFzy9" target="_blank" rel="noopener">UPNM Sungai Besi, KL</a></li>
                 </ul>
                 <ul class="header-links">
-                    <li id="accountItem"><span class="icon-red" aria-hidden="true">👤</span> <a id="accountLink" href="login.html">My Account</a></li>
+                    <li id="accountItem"><span class="icon-red" aria-hidden="true">👤</span> <a id="accountLink" href="login.php">My Account</a></li>
                 </ul>
             </div>
         </div>
@@ -138,8 +149,8 @@ if (isset($_POST['submit'])){
                 <li><a href="products.html">Cameras &amp; Parts</a></li>
                 <li><a href="products.html#services">Repair Services</a></li>
                 <li><a href="contact.html">Contact</a></li>
-                <li data-guest-only><a href="login.html" class="active" aria-current="page">Login</a></li>
-                <li data-guest-only><a href="signup.html">Sign Up</a></li>
+                <li data-guest-only><a href="login.php" class="active" aria-current="page">Login</a></li>
+                <li data-guest-only><a href="signup.php">Sign Up</a></li>
             </ul>
         </div>
     </nav>
@@ -149,7 +160,7 @@ if (isset($_POST['submit'])){
             <span class="eyebrow">Member Portal</span>
             <h1 class="page-h1">My Account Login</h1>
 
-            <form id="loginForm" method="POST" action="handle_auth.php" onsubmit="return handleLogin(event)">
+            <form id="loginForm" method="POST" action="login.php">
                 <input type="hidden" name="recipient" value="support@optikraft.my">
 
                 <fieldset class="electro-fieldset">
@@ -157,7 +168,7 @@ if (isset($_POST['submit'])){
 
                     <div class="form-group">
                         <label for="loginEmail">Email *</label>
-                        <input type="email" id="loginEmail" name="nama" class="form-control" placeholder="name@example.com" autocomplete="username" required>
+                        <input type="email" id="loginEmail" name="nama" class="form-control" placeholder="name@example.com" autocomplete="username" value="<?php echo htmlspecialchars($savedEmail); ?>" required>
                     </div>
 
                     <div class="form-group">
@@ -166,7 +177,7 @@ if (isset($_POST['submit'])){
                     </div>
 
                     <div class="choice-row" style="justify-content:space-between; font-size:13px;">
-                        <label class="check-label"><input type="checkbox" id="remember" name="remember" value="yes"> Remember me</label>
+                        <label class="check-label"><input type="checkbox" id="remember" name="remember" value="yes" <?php if ($savedEmail != "") echo "checked"; ?>> Remember me</label>
                         <label class="check-label"><input type="checkbox" id="showPwd" aria-controls="pwd"> Show password</label>
                     </div>
                 </fieldset>
@@ -176,13 +187,13 @@ if (isset($_POST['submit'])){
                     <input type="reset" name="reset" value="Reset" class="primary-btn btn-dark">
                 </div>
 
-                <p id="loginMsg" class="form-msg" role="status" aria-live="polite"></p>
+                <p id="loginMsg" class="form-msg msg-error" role="status" aria-live="polite"><?php echo $error; ?></p>
             </form>
 
             <p class="demo-note">Demo site: THIS IS DEMO - IKMIL</p>
 
             <p class="card-foot">
-                New to OptiKraft? <a href="signup.html" class="red-link">Create an Account →</a>
+                New to OptiKraft? <a href="signup.php" class="red-link">Create an Account →</a>
             </p>
         </div>
     </main>
@@ -227,8 +238,8 @@ if (isset($_POST['submit'])){
                 <div class="footer">
                     <h3 class="footer-title">Service</h3>
                     <ul class="footer-links">
-                        <li><a href="login.html">My Account</a></li>
-                        <li><a href="signup.html">Create Account</a></li>
+                        <li><a href="login.php">My Account</a></li>
+                        <li><a href="signup.php">Create Account</a></li>
                         <li><a href="wishlist.html">Your Wishlist</a></li>
                         <li><a href="cart.html">View Cart</a></li>
                         <li><a href="#top">↑ Back to Top</a></li>
@@ -253,37 +264,11 @@ if (isset($_POST['submit'])){
     </footer>
 
     <script>
-    document.getElementById("showPwd").addEventListener("change", function () {
-        document.getElementById("pwd").type = this.checked ? "text" : "password";
-    });
-
-    function handleLogin(event) {
-        if (usePhp()) return true;
-        event.preventDefault();
-
-        var email = document.getElementById("loginEmail").value.trim();
-        var pass = document.getElementById("pwd").value;
-        var remember = document.getElementById("remember").checked;
-        var msg = document.getElementById("loginMsg");
-
-        if (email === "" || pass === "") {
-            msg.className = "form-msg msg-error";
-            msg.textContent = "⚠ Enter your email and password.";
-            return false;
-        }
-
-        var result = loginUser(email, pass, remember);
-        if (!result.ok) {
-            msg.className = "form-msg msg-error";
-            msg.textContent = "⚠ " + result.error;
-            return false;
-        }
-
-        msg.className = "form-msg msg-success";
-        msg.textContent = "✔ Welcome back, " + result.name + "! Redirecting to the storefront...";
-        setTimeout(function () { window.location.href = "index.html"; }, 1200);
-        return false;
-    }
+        document.getElementById("showPwd").addEventListener("change", function() {
+            document.getElementById("pwd").type = this.checked ? "text" : "password";
+        });
     </script>
 </body>
+
 </html>
+<?php mysqli_close($conn); ?>

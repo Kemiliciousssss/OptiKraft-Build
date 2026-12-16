@@ -5,22 +5,22 @@ include 'db_connect.php';
 $msg = "";
 $msgClass = "msg-error";
 
-if (isset($_POST['signup'])) {
-    $firstname = test_input($_POST['firstname']);
-    $lastname = test_input($_POST['lastname']);
-    $email = strtolower(test_input($_POST['email']));
-    $postcode = test_input($_POST['postcode']);
-    $password = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'];
-    $country = test_input($_POST['country']);
-    $Date_of_Birth = test_input($_POST['Date_of_Birth']);
+if (isset($_POST['Submit'])) {
+    $firstname        = test_input($_POST['fname']);
+    $lastname         = test_input($_POST['lname']);
+    $email            = strtolower(test_input($_POST['email']));
+    $postcode         = test_input($_POST['postal']);
+    $password         = $_POST['pwd'];
+    $confirm_password = $_POST['confirmPwd'];
+    $country          = test_input($_POST['country']);
+    $Date_of_Birth    = test_input($_POST['dob']);
 
     if (empty($firstname) || empty($lastname)) {
         $msg = "First name and last name are required.";
     } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $msg = "invalid email format.";
+        $msg = "Invalid email format.";
     } else if (strlen($password) < 8) {
-        $msg = "Password must be <= 8 characters.";
+        $msg = "Password must be at least 8 characters.";
     } else if ($password != $confirm_password) {
         $msg = "Passwords do not match.";
     } else {
@@ -34,12 +34,13 @@ if (isset($_POST['signup'])) {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             $firstnameSafe = mysqli_real_escape_string($conn, $firstname);
-            $lastnamaSafe = mysqli_real_escape_string($conn, $lastname);
-            $postcodeSafe = mysqli_real_escape_string($conn, $postcode);
-            $countrySafe = mysqli_real_escape_string($conn, $country);
-            $dobValue = empty($Date_of_Birth) ? NULL : "'" . mysqli_real_escape_string($conn, $Date_of_Birth) . "'";
+            $lastnameSafe  = mysqli_real_escape_string($conn, $lastname);
+            $postcodeSafe  = mysqli_real_escape_string($conn, $postcode);
+            $countrySafe   = mysqli_real_escape_string($conn, $country);
+            $dobValue      = empty($Date_of_Birth) ? "NULL" : "'" . mysqli_real_escape_string($conn, $Date_of_Birth) . "'";
 
-            $sql = "INSERT INTO users (firstname, lastname, email, postcode, password, country, Date_of_Birth) VALUES ('$firstnameSafe', '$lastnamaSafe', '$emailSafe', '$postcodeSafe', '$hashedPassword', '$countrySafe', $dobValue, 'customer')";
+            $sql = "INSERT INTO users (firstname, lastname, email, postcode, password, country, Date_of_Birth, role)
+                    VALUES ('$firstnameSafe', '$lastnameSafe', '$emailSafe', '$postcodeSafe', '$hashedPassword', '$countrySafe', $dobValue, 'customer')";
 
             if (mysqli_query($conn, $sql)) {
                 $msgClass = "msg-success";
@@ -77,7 +78,7 @@ if (isset($_POST['signup'])) {
                     <li><span class="icon-red" aria-hidden="true">📍</span> <a href="https://maps.app.goo.gl/UQxLYgRSZ3BveFzy9" target="_blank" rel="noopener">UPNM Sungai Besi, KL</a></li>
                 </ul>
                 <ul class="header-links">
-                    <li id="accountItem"><span class="icon-red" aria-hidden="true">👤</span> <a id="accountLink" href="login.html">My Account</a></li>
+                    <li id="accountItem"><span class="icon-red" aria-hidden="true">👤</span> <a id="accountLink" href="login.php">My Account</a></li>
                 </ul>
             </div>
         </div>
@@ -153,8 +154,8 @@ if (isset($_POST['signup'])) {
                 <li><a href="products.html">Cameras &amp; Parts</a></li>
                 <li><a href="products.html#services">Repair Services</a></li>
                 <li><a href="contact.html">Contact</a></li>
-                <li data-guest-only><a href="login.html">Login</a></li>
-                <li data-guest-only><a href="signup.html" class="active" aria-current="page">Sign Up</a></li>
+                <li data-guest-only><a href="login.php">Login</a></li>
+                <li data-guest-only><a href="signup.php" class="active" aria-current="page">Sign Up</a></li>
             </ul>
         </div>
     </nav>
@@ -164,7 +165,7 @@ if (isset($_POST['signup'])) {
             <span class="eyebrow">New Member Registration</span>
             <h1 class="page-h1">Create Your OptiKraft Account</h1>
 
-            <form id="signupForm" method="POST" action="handle_auth.php" onsubmit="return validateSignupForm(event)">
+            <form id="signupForm" method="POST" action="signup.php">
                 <input type="hidden" name="recipient" value="registrations@optikraft.my">
 
                 <fieldset class="electro-fieldset">
@@ -195,7 +196,7 @@ if (isset($_POST['signup'])) {
                     <div class="two-col-grid" style="gap:15px;">
                         <div class="form-group">
                             <label for="pwd">Password *</label>
-                            <input type="password" id="pwd" name="pwd" class="form-control" placeholder="At least 8 characters" minlength="" autocomplete="new-password" required>
+                            <input type="password" id="pwd" name="pwd" class="form-control" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
                         </div>
                         <div class="form-group">
                             <label for="confirmPwd">Confirm password *</label>
@@ -221,18 +222,15 @@ if (isset($_POST['signup'])) {
                     </div>
                 </fieldset>
 
-
-
                 <div style="display:flex; gap:10px;">
                     <input type="submit" name="Submit" value="Create Account" class="primary-btn" style="flex:1;">
                     <input type="reset" name="reset" value="Reset Form" class="primary-btn btn-dark">
                 </div>
 
-                <p id="signupMsg" class="form-msg" role="status" aria-live="polite"></p>
+                <p id="signupMsg" class="form-msg <?php echo $msgClass; ?>" role="status" aria-live="polite"><?php echo $msg; ?></p>
             </form>
 
-
-            <p class="card-foot">Already a member? <a href="login.html" class="red-link">Log in →</a></p>
+            <p class="card-foot">Already a member? <a href="login.php" class="red-link">Log in →</a></p>
         </div>
     </main>
 
@@ -276,8 +274,8 @@ if (isset($_POST['signup'])) {
                 <div class="footer">
                     <h3 class="footer-title">Service</h3>
                     <ul class="footer-links">
-                        <li><a href="login.html">My Account</a></li>
-                        <li><a href="signup.html">Create Account</a></li>
+                        <li><a href="login.php">My Account</a></li>
+                        <li><a href="signup.php">Create Account</a></li>
                         <li><a href="wishlist.html">Your Wishlist</a></li>
                         <li><a href="cart.html">View Cart</a></li>
                         <li><a href="#top">↑ Back to Top</a></li>
@@ -295,7 +293,7 @@ if (isset($_POST['signup'])) {
                     <li>PAYPAL</li>
                 </ul>
                 <span class="copyright">
-                    Copyright &copy; 2026 OptiKraft Technologies. All rights reserved | Adapted from Electro Template for TSP 3243.
+                    Copyright &copy; 2026 OptiKraft Technologies. All rights reserved
                 </span>
             </div>
         </div>
@@ -303,52 +301,8 @@ if (isset($_POST['signup'])) {
 
     <script>
         document.getElementById("dob").max = new Date().toISOString().split("T")[0];
-
-        function validateSignupForm(event) {
-            if (usePhp()) return true;
-            event.preventDefault();
-
-            var fname = document.getElementById("fname").value.trim();
-            var lname = document.getElementById("lname").value.trim();
-            var email = document.getElementById("email").value.trim();
-            var pwd = document.getElementById("pwd").value;
-            var confirmPwd = document.getElementById("confirmPwd").value;
-            var msg = document.getElementById("signupMsg");
-            var nameRegex = /^[\p{L}\-' ]+$/u;
-            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            function fail(text) {
-                msg.className = "form-msg msg-error";
-                msg.textContent = "⚠ " + text;
-                return false;
-            }
-
-            if (!nameRegex.test(fname) || !nameRegex.test(lname)) {
-                return fail("First and last name are required (letters and spaces only).");
-            }
-            if (!emailRegex.test(email)) {
-                return fail("Enter a valid email address.");
-            }
-            if (pwd.length < 8) {
-                return fail("Password must be at least 8 characters.");
-            }
-            if (pwd !== confirmPwd) {
-                return fail("The two passwords do not match.");
-            }
-
-            var result = registerUser(fname + " " + lname, email, pwd);
-            if (!result.ok) {
-                return fail(result.error);
-            }
-
-            msg.className = "form-msg msg-success";
-            msg.textContent = "✔ Registration complete for " + fname + " " + lname + "! Redirecting to log in...";
-            setTimeout(function() {
-                window.location.href = "login.html";
-            }, 1400);
-            return false;
-        }
     </script>
 </body>
 
 </html>
+<?php mysqli_close($conn); ?>
