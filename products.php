@@ -91,9 +91,9 @@ function getCategorySlug($category)
                     <?php if (isset($_SESSION['user_id'])) { ?>
                         <li><span class="icon-red" aria-hidden="true">👤</span> Hi, <?php echo htmlspecialchars($_SESSION['user_name']); ?></li>
                         <?php if ($_SESSION['role'] == 'admin') { ?>
-                            <li><a href="admin_product.php">Admin Panel</a></li>
+                            <li><a href="admin_products.php">Admin Panel</a></li>
                         <?php } else { ?>
-                            <li><a href="my_orders.php">My Orders</a></li>
+                            <li><a href="myOrders.php">My Orders</a></li>
                         <?php } ?>
                         <li><a href="logout.php">Logout</a></li>
                     <?php } else { ?>
@@ -179,9 +179,9 @@ function getCategorySlug($category)
                     <li data-guest-only><a href="login.php">Login</a></li>
                     <li data-guest-only><a href="signup.php">Sign Up</a></li>
                 <?php } else if ($_SESSION['role'] == 'customer') { ?>
-                    <li><a href="my_orders.php">My Orders</a></li>
+                    <li><a href="myOrders.php">My Orders</a></li>
                 <?php } else if ($_SESSION['role'] == 'admin') { ?>
-                    <li><a href="admin_product.php">Admin Panel</a></li>
+                    <li><a href="admin_products.php">Admin Panel</a></li>
                 <?php } ?>
             </ul>
         </div>

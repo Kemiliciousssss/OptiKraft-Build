@@ -18,7 +18,7 @@ if (isset($_POST['add_admin'])) {
     $email = mysqli_real_escape_string($conn, strtolower(test_input($_POST['email'])));
     $password   = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    $sqlAdmin = "INSERT INTO users (fname, lname, email, password, country, role)
+    $sqlAdmin = "INSERT INTO users (firstname, lastname, email, password, country, role)
                  VALUES ('$firstname', '$lastname', '$email', '$password', 'Malaysia', 'admin')";
     if (mysqli_query($conn, $sqlAdmin)) {
         $msg = "New admin account created for $email.";
@@ -28,7 +28,7 @@ if (isset($_POST['add_admin'])) {
 }
 
 $sqlOrders = "SELECT orders.order_id, orders.order_date, orders.total_amount, orders.payment_method, orders.order_status,
-                     users.fname, users.lname, users.email,
+                     users.firstname, users.lastname, users.email,
                      products.name AS product_name, order_items.quantity
               FROM orders
               INNER JOIN users ON orders.user_id = users.user_id
@@ -37,7 +37,7 @@ $sqlOrders = "SELECT orders.order_id, orders.order_date, orders.total_amount, or
               ORDER BY orders.order_date DESC";
 $resOrders = mysqli_query($conn, $sqlOrders);
 
-$resUsers = mysqli_query($conn, "SELECT user_id, fname, lname, email, role, reg_date FROM users ORDER BY user_id ASC");
+$resUsers = mysqli_query($conn, "SELECT user_id, firstname, lastname, email, role, reg_date FROM users ORDER BY user_id ASC");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -121,7 +121,7 @@ $resUsers = mysqli_query($conn, "SELECT user_id, fname, lname, email, role, reg_
                 <?php while ($u = mysqli_fetch_array($resUsers)) { ?>
                     <tr>
                         <td>#<?php echo $u['user_id']; ?></td>
-                        <td><?php echo $u['fname'] . " " . $u['lname']; ?></td>
+                        <td><?php echo $u['firstname'] . " " . $u['lastname']; ?></td>
                         <td><?php echo $u['email']; ?></td>
                         <td><strong><?php echo strtoupper($u['role']); ?></strong></td>
                         <td><?php echo $u['reg_date']; ?></td>

@@ -34,7 +34,7 @@ if (isset($_POST['Submit'])) {
                 }
 
                 if ($row['role'] == 'admin') {
-                    header("Location: admin_product.php");
+                    header("Location: admin_products.php");
                 } else {
                     header("Location: products.php");
                 }

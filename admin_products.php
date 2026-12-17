@@ -11,7 +11,7 @@ $result = mysqli_query($conn, $sql);
 <head>
     <meta charset="UTF-8">
     <title>Admin - Products</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -54,4 +54,4 @@ $result = mysqli_query($conn, $sql);
 <?php
 mysqli_free_result($result);
 mysqli_close($conn);
-?>  
+?>

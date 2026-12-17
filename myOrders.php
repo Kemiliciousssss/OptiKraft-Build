@@ -2,14 +2,18 @@
 session_start();
 include("db_connect.php");
 
-if (!isset($_SESSION['user_id'])){
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
 $user_id = (int)$_SESSION['user_id'];
-$sql = "SELECT orders.order_id, orders.order_date, orders.payment_method, orders.total_amount, orders.order_status, products.name, orders_items.quantity FROM orders INNER JOIN orders_items ON orders.order_id = order_items.order_id
-INNER JOIN products ON orders_items.product_id =  products.product_id
-WHERE orders.user_id = $user_id ORDER BY orders.order_date DESC";
+$sql = "SELECT orders.order_id, orders.order_date, orders.payment_method, orders.total_amount, orders.order_status,
+               products.name, order_items.quantity
+        FROM orders
+        INNER JOIN order_items ON orders.order_id = order_items.order_id
+        INNER JOIN products ON order_items.product_id = products.product_id
+        WHERE orders.user_id = $user_id
+        ORDER BY orders.order_date DESC";
 $result = mysqli_query($conn, $sql);
 ?>
 <!DOCTYPE html>
@@ -24,7 +28,7 @@ $result = mysqli_query($conn, $sql);
         <div id="top-header">
             <div class="container top-header-flex">
                 <ul class="header-links">
-                    <li>Welcome, <strong><?php echo $_SESSION['name']; ?></strong></li>
+                    <li>Welcome, <strong><?php echo htmlspecialchars($_SESSION['user_name']); ?></strong></li>
                 </ul>
                 <ul class="header-links">
                     <li><a href="products.php">Catalog</a></li>
@@ -80,4 +84,4 @@ $result = mysqli_query($conn, $sql);
 <?php
 mysqli_free_result($result);
 mysqli_close($conn);
-?>
+?>  
