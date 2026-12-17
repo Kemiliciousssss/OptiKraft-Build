@@ -94,7 +94,7 @@ $resUsers = mysqli_query($conn, "SELECT user_id, firstname, lastname, email, rol
         </div>
 
         <div class="card-box">
-            <h2 class="card-h">Add New Admin Account (For Team Members)</h2>
+            <h2 class="card-h">Register New Admin</h2>
             <form method="POST" action="admin_orders.php">
                 <div class="two-col-grid" style="gap:15px;">
                     <div class="form-group"><label>First Name</label><input type="text" name="firstname" class="form-control" required></div>
