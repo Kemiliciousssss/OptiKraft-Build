@@ -87,7 +87,7 @@ if (isset($_POST['Submit'])) {
                 </div>
 
                 <div class="header-search">
-                    <form action="products.html" method="get" role="search">
+                    <form action="products.php" method="get" role="search">
                         <select class="input-select" name="cat" aria-label="Category">
                             <option value="all">All Categories</option>
                             <option value="cameras">Cameras</option>
@@ -146,8 +146,8 @@ if (isset($_POST['Submit'])) {
                 <li><a href="index.html">Home</a></li>
                 <li><a href="index.html#hot-deal">Hot Deals</a></li>
                 <li><a href="about.html">About Us</a></li>
-                <li><a href="products.html">Cameras &amp; Parts</a></li>
-                <li><a href="products.html#services">Repair Services</a></li>
+                <li><a href="products.php">Cameras &amp; Parts</a></li>
+                <li><a href="products.php#services">Repair Services</a></li>
                 <li><a href="contact.html">Contact</a></li>
                 <li data-guest-only><a href="login.php" class="active" aria-current="page">Login</a></li>
                 <li data-guest-only><a href="signup.php">Sign Up</a></li>
@@ -218,10 +218,10 @@ if (isset($_POST['Submit'])) {
                     <h3 class="footer-title">Categories</h3>
                     <ul class="footer-links">
                         <li><a href="index.html#hot-deal">Hot deals</a></li>
-                        <li><a href="products.html?cat=cameras">Camera Bodies</a></li>
-                        <li><a href="products.html?cat=parts">OEM Spare Parts</a></li>
-                        <li><a href="products.html?cat=lenses">Prime Lenses</a></li>
-                        <li><a href="products.html#services">Repair Services</a></li>
+                        <li><a href="products.php?cat=cameras">Camera Bodies</a></li>
+                        <li><a href="products.php?cat=parts">OEM Spare Parts</a></li>
+                        <li><a href="products.php?cat=lenses">Prime Lenses</a></li>
+                        <li><a href="products.php#services">Repair Services</a></li>
                     </ul>
                 </div>
 
