@@ -2,7 +2,7 @@
 session_start();
 include("db_connect.php");
 
-// Fetch all products and repair services from MySQL
+
 $sql = "SELECT * FROM products ORDER BY product_id ASC";
 $result = mysqli_query($conn, $sql);
 
@@ -14,7 +14,7 @@ if ($result) {
     mysqli_free_result($result);
 }
 
-// Helper to map database category names to your original JS filter values
+
 function getCategorySlug($category)
 {
     if ($category == "Cameras") {
@@ -191,7 +191,7 @@ function getCategorySlug($category)
         <div class="catalog-filter-bar">
             <div>
                 <strong style="text-transform:uppercase;">Official OptiKraft Storefront Catalog</strong>
-                <span class="muted" style="margin-left:10px;">Showing genuine cameras &amp; replacement components</span>
+                <span class="muted" style="margin-left:10px;"></span>
             </div>
             <a href="OptiKraft_Catalog.pdf" download class="primary-btn btn-sm">Download Full Catalog (PDF) ↓</a>
         </div>

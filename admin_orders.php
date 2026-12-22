@@ -11,7 +11,7 @@ if (isset($_POST['update_status'])) {
     $msg = "Order #$order_id status updated.";
 }
 
-// Create new admin account (internal admin signup)
+
 if (isset($_POST['add_admin'])) {
     $firstname = mysqli_real_escape_string($conn, test_input($_POST['firstname']));
     $lastname = mysqli_real_escape_string($conn, test_input($_POST['lastname']));

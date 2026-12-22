@@ -190,7 +190,7 @@ if (isset($_POST['Submit'])) {
                 <p id="loginMsg" class="form-msg msg-error" role="status" aria-live="polite"><?php echo $error; ?></p>
             </form>
 
-            <p class="demo-note">Demo site: THIS IS DEMO - IKMIL</p>
+            <p class="demo-note"></p>
 
             <p class="card-foot">
                 New to OptiKraft? <a href="signup.php" class="red-link">Create an Account →</a>
