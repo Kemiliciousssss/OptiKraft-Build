@@ -190,10 +190,10 @@ function getCategorySlug($category)
     <main id="main" class="container section">
         <div class="catalog-filter-bar">
             <div>
-                <strong style="text-transform:uppercase;">Official OptiKraft Storefront Catalog</strong>
-                <span class="muted" style="margin-left:10px;"></span>
+                
+                <span class="muted" style="margin: left 0.5em;"></span>
             </div>
-            <a href="OptiKraft_Catalog.pdf" download class="primary-btn btn-sm">Download Full Catalog (PDF) ↓</a>
+            
         </div>
 
         <div class="products-grid" id="catalogGrid">
