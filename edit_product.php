@@ -2,25 +2,10 @@
 include("admin_check.php");
 include("db_connect.php");
 
-if (!isset($_GET['product_id']) || !is_numeric($_GET['product_id'])) {
-    header("Location: admin_products.php");
-    exit();
-}
-
 $product_id = (int)$_GET['product_id'];
-$stmt = mysqli_prepare($conn, "SELECT * FROM products WHERE product_id = ?");
-mysqli_stmt_bind_param($stmt, "i", $product_id);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-$row = mysqli_fetch_assoc($result);
-mysqli_stmt_close($stmt);
-
-if (!$row) {
-    mysqli_free_result($result);
-    mysqli_close($conn);
-    header("Location: admin_products.php");
-    exit();
-}
+$sql = "SELECT * FROM products WHERE product_id = $product_id";
+$result = mysqli_query($conn, $sql);
+$row = mysqli_fetch_array($result);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -36,15 +21,15 @@ if (!$row) {
         <div class="card-box" style="max-width:620px; margin:0 auto;">
             <h1 class="page-h1">Edit Product &amp; Set Capacity</h1>
             <form method="POST" action="update_product.php">
-                <input type="hidden" name="product_id" value="<?php echo (int)$row['product_id']; ?>">
+                <input type="hidden" name="product_id" value="<?php echo $row['product_id']; ?>">
 
                 <div class="form-group">
                     <label>SKU</label>
-                    <input type="text" name="sku" class="form-control" value="<?php echo htmlspecialchars($row['sku'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                    <input type="text" name="sku" class="form-control" value="<?php echo $row['sku']; ?>" required>
                 </div>
                 <div class="form-group">
                     <label>Product / Service Name</label>
-                    <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                    <input type="text" name="name" class="form-control" value="<?php echo $row['name']; ?>" required>
                 </div>
                 <div class="form-group">
                     <label>Category</label>
@@ -58,16 +43,12 @@ if (!$row) {
                 <div class="two-col-grid" style="gap:15px;">
                     <div class="form-group">
                         <label>Price (RM)</label>
-                        <input type="number" step="0.01" min="0" name="price" class="form-control" value="<?php echo htmlspecialchars($row['price'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input type="number" step="0.01" name="price" class="form-control" value="<?php echo $row['price']; ?>" required>
                     </div>
                     <div class="form-group">
                         <label>Stock / Slot Capacity</label>
-                        <input type="number" min="0" name="stock_qty" class="form-control" value="<?php echo (int)$row['stock_qty']; ?>" required>
+                        <input type="number" min="0" name="stock_qty" class="form-control" value="<?php echo $row['stock_qty']; ?>" required>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>Image Path or URL</label>
-                    <input type="text" name="image_url" class="form-control" value="<?php echo htmlspecialchars($row['image_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="https://example.com/image.jpg or filename.jpg">
                 </div>
                 <input type="submit" name="submit" value="Update Product" class="primary-btn">
                 <a href="admin_products.php" class="primary-btn btn-dark">Back</a>

@@ -82,49 +82,9 @@ var cartItems = loadCartItems();
 var cartCount = 0;
 var cartSubtotalMYR = 0;
 
-function loadWishlistItems() {
-  return loadStored(WISHLIST_KEY)
-    .map(function (entry) {
-      if (typeof entry === "string") {
-        var info = CATALOG_PRODUCTS[entry];
-        return {
-          name: entry,
-          category: info ? info.category : "Hardware",
-          price: info ? info.price : 0,
-          img: info ? info.img : "OptiKraft-Logo.jpeg",
-        };
-      }
-      if (entry && typeof entry.name === "string") {
-        var fallback = CATALOG_PRODUCTS[entry.name];
-        var priceNum = Number(entry.price);
-        return {
-          name: entry.name,
-          category:
-            typeof entry.category === "string" && entry.category
-              ? entry.category
-              : fallback
-                ? fallback.category
-                : "Hardware",
-          price:
-            isFinite(priceNum) && priceNum > 0
-              ? priceNum
-              : fallback
-                ? fallback.price
-                : 0,
-          img:
-            typeof entry.img === "string" && entry.img
-              ? entry.img
-              : fallback
-                ? fallback.img
-                : "OptiKraft-Logo.jpeg",
-        };
-      }
-      return null;
-    })
-    .filter(Boolean);
-}
-
-var wishlist = loadWishlistItems();
+var wishlist = loadStored(WISHLIST_KEY).filter(function (n) {
+  return typeof n === "string";
+});
 var wishlistCount = wishlist.length;
 
 var orderPlaced = false;

@@ -200,9 +200,6 @@ function getCategorySlug($category)
             <?php
             if (count($products) > 0) {
                 foreach ($products as $row) {
-                    $wlName = htmlspecialchars(json_encode($row['name']), ENT_QUOTES, 'UTF-8');
-                    $wlImg  = htmlspecialchars(json_encode($imgUrl), ENT_QUOTES, 'UTF-8');
-                    $wlCat  = htmlspecialchars(json_encode($row['category']), ENT_QUOTES, 'UTF-8');
                     $catSlug = getCategorySlug($row['category']);
                     $imgUrl  = !empty($row['image_url']) ? $row['image_url'] : 'OptiKraft-Logo.jpeg';
                     $nameJs  = htmlspecialchars(addslashes($row['name']), ENT_QUOTES);
@@ -231,7 +228,7 @@ function getCategorySlug($category)
                         <div class="product-body">
                             <p class="product-category"><?php echo htmlspecialchars($row['category']); ?></p>
                             <h3 class="product-name"><?php echo htmlspecialchars($row['name']); ?></h3>
-                            <button type="button" onclick="addToWishlist(<?php echo $wlName; ?>, <?php echo $price; ?>, <?php echo $wlImg; ?>, <?php echo $wlCat; ?>)" title="Add to wishlist" aria-label="Add <?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?> to wishlist">♡</button>
+                            <h4 class="product-price js-price" data-myr="<?php echo $price; ?>">RM <?php echo number_format($price, 2); ?></h4>
                             <div class="product-rating" aria-label="5 out of 5 stars">★★★★★</div>
                             <div class="product-btns">
                                 <button type="button" onclick="addToWishlist('<?php echo $nameJs; ?>')" title="Add to wishlist" aria-label="Add <?php echo htmlspecialchars($row['name']); ?> to wishlist">♡</button>
