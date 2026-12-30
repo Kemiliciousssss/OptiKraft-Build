@@ -33,7 +33,7 @@ var CATALOG_PRODUCTS = {
   "Mainboard LCD Flex Ribbon Cable": {
     category: "OEM Parts",
     price: 140,
-    img: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=200&q=80",
+    img: "Motherboard LCD.jpeg",
   },
   "KraftGlass 50mm f/1.2 Prime": {
     category: "Lenses & Rigs",
@@ -43,7 +43,7 @@ var CATALOG_PRODUCTS = {
   "KraftGlass 35mm f/1.4 Cine Lens": {
     category: "Lenses & Rigs",
     price: 2890,
-    img: "https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=200&q=80",
+    img: "35mm Lens.jpg",
   },
 };
 
@@ -82,9 +82,49 @@ var cartItems = loadCartItems();
 var cartCount = 0;
 var cartSubtotalMYR = 0;
 
-var wishlist = loadStored(WISHLIST_KEY).filter(function (n) {
-  return typeof n === "string";
-});
+function loadWishlistItems() {
+  return loadStored(WISHLIST_KEY)
+    .map(function (entry) {
+      if (typeof entry === "string") {
+        var info = CATALOG_PRODUCTS[entry];
+        return {
+          name: entry,
+          category: info ? info.category : "Hardware",
+          price: info ? info.price : 0,
+          img: info ? info.img : "OptiKraft-Logo.jpeg",
+        };
+      }
+      if (entry && typeof entry.name === "string") {
+        var fallback = CATALOG_PRODUCTS[entry.name];
+        var priceNum = Number(entry.price);
+        return {
+          name: entry.name,
+          category:
+            typeof entry.category === "string" && entry.category
+              ? entry.category
+              : fallback
+                ? fallback.category
+                : "Hardware",
+          price:
+            isFinite(priceNum) && priceNum > 0
+              ? priceNum
+              : fallback
+                ? fallback.price
+                : 0,
+          img:
+            typeof entry.img === "string" && entry.img
+              ? entry.img
+              : fallback
+                ? fallback.img
+                : "OptiKraft-Logo.jpeg",
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+var wishlist = loadWishlistItems();
 var wishlistCount = wishlist.length;
 
 var orderPlaced = false;
@@ -322,24 +362,84 @@ function placeOrder(e) {
   if (cartItems.length === 0) return false;
 
   var form = e.target;
-  updateTotals();
-  var total = cartSubtotalMYR + getShipping(cartSubtotalMYR);
-  var orderId = "OK-" + Date.now().toString(36).toUpperCase();
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var payload = {
+    fullName: form.elements["fullName"].value.trim(),
+    email: form.elements["email"].value.trim(),
+    phone: form.elements["phone"].value.trim(),
+    address: form.elements["address"].value.trim(),
+    city: form.elements["city"].value.trim(),
+    postcode: form.elements["postcode"].value.trim(),
+    state: form.elements["state"].value,
+    payment: form.elements["payment"].value,
+    items: cartItems.map(function (it) {
+      return { name: it.name, qty: it.qty };
+    }),
+  };
 
-  setText("orderId", orderId);
-  setText("orderName", form.elements["fullName"].value.trim());
-  setText("orderEmail", form.elements["email"].value.trim());
-  setText("orderMethod", form.elements["payment"].value);
-  setText("orderTotal", formatMoney(total));
+  function restoreBtn() {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Place Order";
+    }
+  }
 
-  orderPlaced = true;
-  show("checkoutContent", false);
-  show("checkoutEmpty", false);
-  show("orderSuccess", true);
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Placing Order...";
+  }
 
-  cartItems = [];
-  refreshCart();
-  window.scrollTo(0, 0);
+  fetch("process_checkout.php", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+    .then(function (res) {
+      return res.text().then(function (text) {
+        try {
+          return JSON.parse(text);
+        } catch (err) {
+          throw new Error(text || "Server returned an unexpected response.");
+        }
+      });
+    })
+    .then(function (data) {
+      if (!data.ok) {
+        if (data.login_required) {
+          alert("Please log in first to place your order.");
+          window.location.href = "login.php";
+          return;
+        }
+        alert(data.error || "Failed to place order. Please try again.");
+        restoreBtn();
+        return;
+      }
+
+      setText("orderId", "#" + data.order_id);
+      setText("orderName", payload.fullName);
+      setText("orderEmail", payload.email);
+      setText("orderMethod", payload.payment);
+      setText("orderTotal", formatMoney(data.total));
+
+      orderPlaced = true;
+      show("checkoutContent", false);
+      show("checkoutEmpty", false);
+      show("orderSuccess", true);
+
+      cartItems = [];
+      refreshCart();
+      window.scrollTo(0, 0);
+    })
+    .catch(function (err) {
+      alert(
+        err && err.message && err.message !== "Failed to fetch"
+          ? "Checkout error: " + err.message
+          : "Could not connect to the server. Make sure Apache and MySQL are running in XAMPP.",
+      );
+      restoreBtn();
+    });
+
   return false;
 }
 
@@ -412,12 +512,9 @@ function renderWishlistPage() {
   rowsEl.textContent = "";
   var wishlistTotalMYR = 0;
 
-  wishlist.forEach(function (productName, index) {
-    var info = CATALOG_PRODUCTS[productName] || {
-      category: "Hardware",
-      price: 0,
-      img: "OptiKraft-Logo.jpeg",
-    };
+  wishlist.forEach(function (item, index) {
+    var productName = item.name;
+    var info = item;
 
     wishlistTotalMYR += info.price;
 
@@ -486,11 +583,10 @@ function removeWishlistItem(index) {
 }
 
 function moveWishlistItemToCart(index) {
-  var productName = wishlist[index];
-  if (!productName) return;
-  var info = CATALOG_PRODUCTS[productName];
-  if (info && info.price > 0) {
-    pushItemToCartArray(productName, info.price, info.img);
+  var item = wishlist[index];
+  if (!item) return;
+  if (item.price > 0) {
+    pushItemToCartArray(item.name, item.price, item.img);
     refreshCart();
   }
   wishlist.splice(index, 1);
@@ -507,17 +603,19 @@ function moveWishlistItemToCart(index) {
 function moveAllWishlistToCart() {
   if (wishlist.length === 0) return;
   var movedCount = 0;
+  var remaining = [];
 
   for (var i = 0; i < wishlist.length; i++) {
-    var productName = wishlist[i];
-    var info = CATALOG_PRODUCTS[productName];
-    if (info && info.price > 0) {
-      pushItemToCartArray(productName, info.price, info.img);
+    var item = wishlist[i];
+    if (item && item.price > 0) {
+      pushItemToCartArray(item.name, item.price, item.img);
       movedCount++;
+    } else if (item) {
+      remaining.push(item);
     }
   }
 
-  wishlist = [];
+  wishlist = remaining;
   saveStored(WISHLIST_KEY, wishlist);
   updateWishlistBadge();
   refreshCart();
@@ -537,12 +635,28 @@ function confirmClearWishlist() {
   }
 }
 
-function addToWishlist(productName) {
-  if (wishlist.indexOf(productName) !== -1) {
-    window.location.href = "wishlist.html";
-    return;
+function addToWishlist(productName, priceMYR, imgUrl, category) {
+  for (var i = 0; i < wishlist.length; i++) {
+    if (wishlist[i].name === productName) {
+      window.location.href = "wishlist.html";
+      return;
+    }
   }
-  wishlist.push(productName);
+
+  var fallback = CATALOG_PRODUCTS[productName];
+  var parsedPrice = Number(priceMYR);
+  wishlist.push({
+    name: productName,
+    category: category || (fallback ? fallback.category : "Hardware"),
+    price:
+      isFinite(parsedPrice) && parsedPrice > 0
+        ? parsedPrice
+        : fallback
+          ? fallback.price
+          : 0,
+    img: imgUrl || (fallback ? fallback.img : "OptiKraft-Logo.jpeg"),
+  });
+
   saveStored(WISHLIST_KEY, wishlist);
   updateWishlistBadge();
   renderWishlistPage();
@@ -802,9 +916,7 @@ function initOptiKraft() {
       renderCheckoutSummary();
     }
     if (e.key === WISHLIST_KEY) {
-      wishlist = loadStored(WISHLIST_KEY).filter(function (n) {
-        return typeof n === "string";
-      });
+      wishlist = loadWishlistItems();
       updateWishlistBadge();
       renderWishlistPage();
     }

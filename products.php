@@ -329,7 +329,7 @@ function getCategorySlug($category)
                     <ul class="footer-links">
                         <li><a href="about.html">About Us</a></li>
                         <li><a href="contact.html">Contact Us</a></li>
-                        <li><a href="OptiKraft_Catalog.pdf" download>Download Catalog (PDF)</a></li>
+                        <li><a href="TSP 3243 WEB PROGRAMMING - OPTIKRAFT REPORT.pdf" download>Download Catalog (PDF)</a></li>
                         <li><a href="https://www.leica-camera.com" target="_blank" rel="noopener">Partner: Leica Camera ↗</a></li>
                     </ul>
                 </div>
